@@ -1,3 +1,4 @@
+const { error } = require("console");
 const { app, BrowserWindow, ipcMain, WebContentsView, screen, protocol, net} = require("electron");
 const { autoUpdater } = require("electron-updater");
 const path = require("path");
@@ -11,6 +12,16 @@ let nextTabId = 1;
 let mainWindow = null;  
 let bookmarkEditorWindow = null;
 let bookmarkContextMenuWindow = null;
+
+const updateLogPath = path.join(app.getPath("userData", "updater.log"));
+
+function logUpdater(message) {
+    const time = new Date().toLocaleString();
+
+    fs.appendFile(updateLogPath, `[${time}] ${message}\n`, "utf-8").catch(error =>{
+        console.error("Не удалось записать лог обновлений: ", error);
+    });
+}
 
 ipcMain.handle("open-bookmark-context-menu", (event, bookmarkData) => {
 
@@ -585,23 +596,23 @@ app.on("window-all-closed", () =>
 )
 
 autoUpdater.on("checking-for-update", () => {
-    console.log("Проверяем наличие обновлений...");
+    logUpdater("Проверяем наличие обновлений...");
 });
 
 autoUpdater.on("update-available", (info) => {
-    console.log("Доступно обновление:", info.version);
+    logUpdater(`Доступно обновление: ${info.version}`);
 });
 
 autoUpdater.on("update-not-available", () => {
-    console.log("Установлена последняя версия Moonbrow.");
-})
+    logUpdater("Установлена последняя версия Moonbrow.");
+});
 
 autoUpdater.on("error", (error) => {
-    console.error("Ошибка обновления: ", error);
+    logUpdater(`Ошибка обновления: ${error.message}`);
 });
 
 autoUpdater.on("update-downloaded", (info) => {
-    console.log("Обновление загружено:", info.version);
+    logUpdater(`Обновление загружено: ${info.version}`);
 
     autoUpdater.quitAndInstall();
-})
+});
