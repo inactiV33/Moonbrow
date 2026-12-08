@@ -1,6 +1,6 @@
 {
   "name": "moonbrow",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Moonbrow — a modern desktop web browser.",
   "main": "main.js",
   "scripts": {
