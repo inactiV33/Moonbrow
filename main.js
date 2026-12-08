@@ -1,4 +1,5 @@
 const { app, BrowserWindow, ipcMain, WebContentsView, screen, protocol, net} = require("electron");
+const { autoUpdater } = require("electron-updater");
 const path = require("path");
 const fs = require("fs").promises;
 
@@ -570,6 +571,10 @@ app.whenReady().then(() =>
         });
 
         createWindow();
+
+        if (app.isPackaged) {
+            autoUpdater.checkForUpdatesAndNotify();
+        }
     }
 );
 
@@ -578,3 +583,25 @@ app.on("window-all-closed", () =>
         if (process.platform !== "darwin") app.quit();
     }
 )
+
+autoUpdater.on("checking-for-update", () => {
+    console.log("Проверяем наличие обновлений...");
+});
+
+autoUpdater.on("update-available", (info) => {
+    console.log("Доступно обновление:", info.version);
+});
+
+autoUpdater.on("update-not-available", () => {
+    console.log("Установлена последняя версия Moonbrow.");
+})
+
+autoUpdater.on("error", (error) => {
+    console.error("Ошибка обновления: ", error);
+});
+
+autoUpdater.on("update-downloaded", (info) => {
+    console.log("Обновление загружено:", info.version);
+
+    autoUpdater.quitAndInstall();
+})

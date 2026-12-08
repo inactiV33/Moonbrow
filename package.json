@@ -1,7 +1,7 @@
 {
   "name": "moonbrow",
   "version": "0.0.1",
-  "description": "",
+  "description": "Moonbrow — a modern desktop web browser.",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -17,27 +17,33 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-      "appId": "com.moonbrow.browser",
-      "productName": "Moonbrow",
-      "directories": {
-          "output": "dist"
-      },
-      "files": [
-        "**/*",
-        "!dist/**/*"
-      ],
-      "win": {
-        "target": [
-          "nsis",
-          "portable"
-        ]
-      },
-      "nsis": {
-        "oneClick": false,
-        "allowToChangeInstallationDirectory": true
-      }
+    "appId": "com.moonbrow.browser",
+    "productName": "Moonbrow",
+    "publish": {
+        "provider": "github",
+        "owner": "inactiV33",
+        "repo": "Moonbrow"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!dist/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "lucide": "^1.89.0"
   },
   "allowScripts": {
