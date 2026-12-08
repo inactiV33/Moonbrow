@@ -13,7 +13,7 @@ let mainWindow = null;
 let bookmarkEditorWindow = null;
 let bookmarkContextMenuWindow = null;
 
-const updateLogPath = path.join(app.getPath("userData", "updater.log"));
+const updateLogPath = path.join(app.getPath("userData"), "updater.log");
 
 function logUpdater(message) {
     const time = new Date().toLocaleString();
