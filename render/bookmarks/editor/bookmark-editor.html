@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Edit bookmark</title>
+    <link rel="stylesheet" href="./bookmark-editor.css">
+</head>
+
+<body>
+    <div id="bookmarkEditor">
+
+        <h2>Редактировать закладку</h2>
+        
+        <label for="bookmarkName">Название</label>
+        <input type="text" id="bookmarkName">
+
+        <label for="bookmarkUrl">URL</label>
+        <input type="text" id="bookmarkUrl" readonly>
+
+        <div id="bookmarkEditorButtons">
+            <button id="cancelBookmarkEditorButton">Отмена</button>
+            <button id="saveBookmarkEditorButton">Сохранить</button>
+        </div>
+    </div>
+    <script src="bookmark-editor.js"></script>
+</body>
+</html>

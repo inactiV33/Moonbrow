@@ -1,0 +1,88 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background-color: #0d1117;
+    color: #e6edf3;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+#homePage {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+#homePage h1 {
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: -2px;
+
+    color: #e6edf3;
+
+    margin-bottom: 35px;
+}
+
+#searchContain {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 600px;
+    max-width: 90%;
+
+    padding: 8px;
+    background: #161b22;
+    border: 1px solid #30303d;
+    border-radius: 14px;
+
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#searchContain:focus-within {
+    border-color: #3182f6;
+    box-shadow: 0 0 0 3px rgb(49 130 246, 0.15);
+}
+
+#searchInput {
+    flex: 1;
+    padding: 14px 16px;
+    background: transparent;
+    border: none;
+    outline: none;
+
+    color: #e6edf3;
+    font-size: 15px;
+    font-family: inherit;
+}
+
+#searchInput::placeholder {
+    color: #8b949e;
+}
+
+#searchButton {
+    padding: 14px 24px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+#searchButton:hover {
+    background: #3478f6;
+}
+
+#searchButton:active {
+    transform: scale(0.97);
+}

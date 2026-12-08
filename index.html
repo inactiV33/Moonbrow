@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <link rel="stylesheet" href="./styles/base.css">
+    <link rel="stylesheet" href="./styles/toolbar.css">
+    <link rel="stylesheet" href="./styles/tabs.css">
+    <link rel="stylesheet" href="./styles/bookmarks.css">
+    <meta charset="UTF-8">
+    <title>Moonbrow</title>
+</head>
+
+<body>
+    <div id="tabsBar">
+        <div id="tabsList"></div>
+        <button id="newTabButton">+</button>
+    </div>
+    <header id="browserToolbar">
+        <button id="backButton", aria-label="Назад">
+            <svg viewBox="0 0 24 24">
+                <path d="M15 18l-6-6 6-6"/>
+            </svg>
+        </button>
+        <button id="forwardButton", aria-label="Вперёд">
+            <svg viewBox="0 0 24 24">
+                <path d="M9 18l6-6-6-6"/>
+            </svg>
+        </button>
+        <button id="reloadButton", aria-label="Обновить">
+            <svg viewBox="0 0 24 24">
+                <path d="M20 7v5h-5"/>
+                <path d="M20 12a8 8 0 1 1-2.34-5.66L20 12"/>
+            </svg>
+        </button>
+
+        <div id="adressBar">
+            <input type="text" id="adressInput" placeholder="Введите адрес сайта или поиск с помощью Google">
+            <button id="bookmarkStarButton" title="Добавить в закладки">☆</button>
+            <button id="goButton">Поиск</button>
+        </div>
+
+    </header>
+
+    <div id="bookmarksBar"></div>
+    <script type="module" src="./render/renderer.js"></script>
+</body>
+
+</html>

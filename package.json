@@ -1,0 +1,46 @@
+{
+  "name": "moonbrow",
+  "version": "0.0.1",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win",
+    "build:portable": "electron-builder --win portable"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+      "appId": "com.moonbrow.browser",
+      "productName": "Moonbrow",
+      "directories": {
+          "output": "dist"
+      },
+      "files": [
+        "**/*",
+        "!dist/**/*"
+      ],
+      "win": {
+        "target": [
+          "nsis",
+          "portable"
+        ]
+      },
+      "nsis": {
+        "oneClick": false,
+        "allowToChangeInstallationDirectory": true
+      }
+  },
+  "dependencies": {
+    "lucide": "^1.89.0"
+  },
+  "allowScripts": {
+    "electron-winstaller@5.4.0": true
+  }
+}
