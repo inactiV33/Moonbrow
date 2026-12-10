@@ -1,0 +1,223 @@
+/* =================================
+   Плашка обновления
+================================= */
+
+#updateNotice {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 8px 13px;
+
+    background-color: #1e3a5f;
+    color: #58a6ff;
+
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    
+    cursor: pointer;
+    font-family: inherit;
+}
+
+#updateNotice[hidden] {
+    display: none;
+}
+
+.updateDot {
+    width: 7px;
+    height: 7px;
+
+    background-color: #3b82f6;
+    border-radius: 50%;
+}
+
+/* =================================
+   Окно обновления
+================================= */
+
+body {
+    margin: 0;
+    width: 100%;
+    height: 100vh;
+
+    background-color: #0d1117;
+    color: #e6edf3;
+
+    font-family: "Segoe UI", sans-serif;
+}
+
+#updateWindow {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 28px;
+}
+
+#updateHeader {
+    display: flex;
+    align-items: column;
+    justify-content: space-between;
+}
+
+#updateHeader h1 {
+    margin: 0;
+
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+}
+
+#updateHeader span {
+    color: #58a6ff;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+#updateContent {
+    margin-top: 45px;
+}
+
+#updateContent h2 {
+    margin: 0 0 12px;
+
+    font-size: 23px;
+    font-weight: 600;
+}
+
+#updateVersion {
+    color: #8b949e;
+    font-size: 14px;
+}
+
+#newVersion {
+    color: #58a6ff;
+}
+
+#releaseNotes {
+    margin-top: 30px;
+    padding: 18px;
+
+    background-color: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+}
+
+#releaseNotes h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+}
+
+#releaseNotesText {
+    margin: 0;
+
+    color: #8b949e;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#updateActions {
+    display: flex;
+    gap: 10px;
+
+    margin-top: auto;
+    padding-top: 30px;
+}
+
+#updateActions button {
+    flex: 1;
+    height: 42px;
+
+    border: none;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#downloadUpdateButton {
+    background-color: #2563eb;
+    color: white;
+}
+
+#downloadUpdateButton:hover {
+    background-color: #1d4ed8;
+}
+
+#cancelUpdateButton {
+    background-color: #21262d;
+    color: #c9d1d9;
+}
+
+#cancelUpdateButton:hover {
+    background-color: #30363d;
+}
+
+/* =================================
+   Прогресс скачивания
+================================= */
+
+#downloadProgress {
+    margin-top: 25px;
+}
+
+#downloadProgressInfo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: #8b949e;
+}
+
+#downloadPercent {
+    color: #58a6ff;
+    font-weight: 600;
+}
+
+#downloadProgressTrack {
+    width: 100%;
+    height: 7px;
+
+    background-color: #21262d;
+    overflow: hidden;
+}
+
+#downloadProgressBar {
+    width: 0%;
+    height: 100%;
+
+    background-color: #3b82f6;
+    border-radius: 10px;
+
+    transition: width 0.2 ease;
+}
+
+#downloadDetails {
+    margin-top: 9px;
+
+    color: #6e7681;
+    font-size: 11px;
+
+}
+
+#installUpdateButton {
+    background-color: #2563eb;
+    color: white;
+}
+
+#installUpdateButton:hover {
+    background-color: #1d4ed8;
+}

@@ -1,0 +1,64 @@
+ <!DOCTYPE html>
+ <html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, inital-scale=1.0">
+
+    <title> Moonbrow Update</title>
+    <link rel="stylesheet" href="../../styles/update.css">
+</head>
+
+<body>
+    <main id="updateWindow">
+        <header id="updateHeader">
+            <h1>Moonbrow</h1>
+            <span>UPDATE</span>
+        </header>   
+
+        <section id="updateContent">
+            <h2>Доступно обновление!</h2>
+
+            <p id="updateVersion">
+                Новая версия: <strong id="newVersion">0.0.2</strong>
+            </p>
+        
+            <div id="releaseNotes">
+                <h3> Что нового? </h3>
+                <p id="releaseNotesText">
+                    Здесь будет описание изменений новой версии.
+                </p>
+            </div>
+
+            <div id="downloadProgress" hidden>
+
+                <div id="downloadProgressInfo">
+                    <span id="downloadStatus">Подготовка загрузки...</span>
+                    <span id="downloadPercent">0%</span>
+                </div>
+
+                <div id="downloadProgressTrack">
+                    <div id="downloadProgressBar"></div>
+                </div>
+                
+                <p id="downloadDetails"></p>
+            </div>
+        </section>
+
+        <footer id="updateActions">
+            <button id="downloadUpdateButton">
+                Скачать
+            </button>
+
+            <button id="installUpdateButton">
+                Установить обновление
+            </button>
+
+            <button id="cancelUpdateButton">
+                Позже
+            </button>
+        </footer>
+    </main>
+
+    <script type="module" src="./update.js"></script>
+</body>
+ </html>

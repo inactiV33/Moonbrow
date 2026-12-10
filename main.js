@@ -1,10 +1,10 @@
-const { error } = require("console");
 const { app, BrowserWindow, ipcMain, WebContentsView, screen, protocol, net} = require("electron");
 const { autoUpdater } = require("electron-updater");
 const path = require("path");
 const fs = require("fs").promises;
 
 const bookmarksPath = path.join(app.getPath("userData"), "bookmarks.json");
+const updateLogPath = path.join(app.getPath("userData"), "updater.log");
 
 let tabs = [];
 let activeTabId = null;
@@ -12,8 +12,127 @@ let nextTabId = 1;
 let mainWindow = null;  
 let bookmarkEditorWindow = null;
 let bookmarkContextMenuWindow = null;
+let availableUpdate = null;
+let updateWindow = null
+let isUpdateDownloading = false;
+let isUpdateDownloaded = false;
+let lastUpdateProgress = null;
 
-const updateLogPath = path.join(app.getPath("userData"), "updater.log");
+autoUpdater.autoDownload = false;
+autoUpdater.autoInstallOnAppQuit = false;
+
+ipcMain.on("install-update", (event) => {
+
+    const senderWindow = BrowserWindow.fromWebContents(event.sender);
+
+    // Проверяем, что запрос пришёл именно из окна обновления
+    if (senderWindow !== updateWindow) return;
+
+    // Проверяем что обновление действительно загружено
+    if (!isUpdateDownloaded) {
+        console.error("Обновление ещё не загружено!");
+        return;
+    }
+
+    logUpdater("Установка обновления...");
+    autoUpdater.quitAndInstall();
+});
+
+ipcMain.on("close-update-window", (event) => {
+    const senderWindow = BrowserWindow.fromWebContents(event.sender);
+
+        if (senderWindow === updateWindow) {
+            senderWindow.close();
+        }
+});
+
+ipcMain.handle("download-update", async () => {
+    if (!availableUpdate) throw new Error("Нет доступного обновления");
+    if (!isUpdateDownloaded) return true;
+    if (isUpdateDownloading) throw new Error("Загрузка уже выполняется");
+
+    isUpdateDownloading = true;
+    lastUpdateProgress = null;
+
+    try {
+        await autoUpdater.downloadUpdate();
+        isUpdateDownloaded = true;
+        return true;
+    } catch (error) {
+        logUpdater(`Ошибка загрузки обновления: ${error.message}`);
+        throw error;
+    } finally {
+        isUpdateDownloading = false;
+    }
+
+})
+
+ipcMain.handle("open-update-window", async (event, updateInfo) => {
+
+    if (updateWindow && !updateWindow.isDestroyed()) {
+        updateWindow.show();
+        updateWindow.focus();
+        return true;
+    }
+
+    const newUpdateWindow = new BrowserWindow({
+        width: 460,
+        height: 420,
+        parent: mainWindow,
+
+        frame: false,
+        resizable: false,
+        minimizable: false,
+        maximizable: false,
+
+        show: false,
+        autoHideMenuBar: true,
+
+        webPreferences: {
+            preload: path.join(__dirname, "preload.js"),
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: true
+        }
+    });
+
+    updateWindow = newUpdateWindow;
+
+    newUpdateWindow.on("closed", () => {
+        if (updateWindow === newUpdateWindow) {
+            updateWindow = null;
+        }
+    });
+
+    try {
+        await newUpdateWindow.loadFile(
+            path.join(__dirname, "render", "update", "update.html")
+        );
+
+        newUpdateWindow.webContents.send("update-window-data", updateInfo);
+        newUpdateWindow.webContents.send("update-download-state", {
+            isDownloading: isUpdateDownloading,
+            isDownloaded: isUpdateDownloaded,
+            progress: lastUpdateProgress,
+            version: updateInfo.version
+        });
+
+        newUpdateWindow.show();
+
+        return true;
+
+    } catch (error) {
+        if (!newUpdateWindow.isDestroyed()) {
+            newUpdateWindow.destroy();
+        }
+
+        if (updateWindow === newUpdateWindow) {
+            updateWindow = null;
+        }
+
+        throw error;
+    }
+});
 
 function logUpdater(message) {
     const time = new Date().toLocaleString();
@@ -538,6 +657,12 @@ const createWindow = () => {
 
     // Загружаем HTML-файл
     mainWindow.loadFile("index.html");
+
+    mainWindow.webContents.on("did-finish-load", () => {
+        if (availableUpdate) {
+            mainWindow.webContents.send("update-available", availableUpdate);
+        }
+    })
     
     mainWindow.on("resize", () => 
         {
@@ -584,7 +709,7 @@ app.whenReady().then(() =>
         createWindow();
 
         if (app.isPackaged) {
-            autoUpdater.checkForUpdatesAndNotify();
+            autoUpdater.checkForUpdates();
         }
     }
 );
@@ -601,6 +726,17 @@ autoUpdater.on("checking-for-update", () => {
 
 autoUpdater.on("update-available", (info) => {
     logUpdater(`Доступно обновление: ${info.version}`);
+
+    availableUpdate = {
+        version: info.version,
+        releaseNotes: info.releaseNotes
+    };
+
+    if (mainWindow && !mainWindow.isDestroyed() 
+        && !mainWindow.webContents.isLoading()) 
+    {
+        mainWindow.webContents.send("update-available", availableUpdate);
+    }
 });
 
 autoUpdater.on("update-not-available", () => {
@@ -614,5 +750,35 @@ autoUpdater.on("error", (error) => {
 autoUpdater.on("update-downloaded", (info) => {
     logUpdater(`Обновление загружено: ${info.version}`);
 
-    autoUpdater.quitAndInstall();
+    isUpdateDownloaded = true;
+    isUpdateDownloading = false;
+
+    if (lastUpdateProgress) {
+        lastUpdateProgress = {
+            ...lastUpdateProgress,
+            percent: 100,
+            transferred: lastUpdateProgress.total,
+            bytesPerSecond: 0
+        };
+    }
+
+    if (updateWindow && !updateWindow.isDestroyed()) {
+        updateWindow.webContents.send("update-downloaded", {
+            version: info.version
+        });
+    }
+});
+
+autoUpdater.on("download-progress", (progress) => {
+
+    lastUpdateProgress = {
+        percent: progress.percent,
+        bytesPerSecond: progress.bytesPerSecond,
+        transferred: progress.transferred,
+        total: progress.total
+    }
+
+    if (updateWindow || !updateWindow.isDestroyed()) {
+        updateWindow.webContents.send("update-download-progress", lastUpdateProgress);
+    }
 });
