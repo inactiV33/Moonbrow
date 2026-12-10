@@ -94,17 +94,31 @@ downloadUpdateButton.addEventListener("click", async () => {
     try {
         await window.moonbrow.downloadUpdate();
     } catch (error) {
+        console.error(" Ошибка скачивания:", error);
+
         downloadUpdateButton.disabled = false;
         downloadUpdateButton.textContent = "Повторить скачивание";
+        downloadStatus.textContent = "Ошибка загрузки";
+        downloadDetails.textContent = error.message;
     }
 });
 
-installUpdateButton.addEventListener("click", () => {
+installUpdateButton.addEventListener("click", async () => {
 
     installUpdateButton.disabled = true;
     installUpdateButton.textContent = "Подготовка установки...";
 
-    window.moonbrow.installUpdate();
+    try {
+        await window.moonbrow.installUpdate();
+    } catch (error) {
+        console.error("Ошибка установки: ", error);
+
+        installUpdateButton.disabled = false;
+        installUpdateButton.textContent = "Установить обновление"
+
+        downloadStatus.textContent = "Ошибка установки";
+        downloadDetails.textContent = error.message;
+    }
 });
 
 cancelUpdateButton.addEventListener("click", () => {

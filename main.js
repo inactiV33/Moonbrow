@@ -21,34 +21,36 @@ let lastUpdateProgress = null;
 autoUpdater.autoDownload = false;
 autoUpdater.autoInstallOnAppQuit = false;
 
-ipcMain.on("install-update", (event) => {
+ipcMain.handle("install-update", (event) => {
 
     const senderWindow = BrowserWindow.fromWebContents(event.sender);
 
     // Проверяем, что запрос пришёл именно из окна обновления
-    if (senderWindow !== updateWindow) return;
+    if (senderWindow !== updateWindow) throw new Error("Недопустимый источник запроса.");
 
     // Проверяем что обновление действительно загружено
     if (!isUpdateDownloaded) {
-        console.error("Обновление ещё не загружено!");
-        return;
+        throw new Error("Обновление ещё не загружено.");
     }
 
     logUpdater("Установка обновления...");
     autoUpdater.quitAndInstall();
+    return true;
 });
 
-ipcMain.on("close-update-window", (event) => {
+ipcMain.handle("close-update-window", (event) => {
     const senderWindow = BrowserWindow.fromWebContents(event.sender);
 
-        if (senderWindow === updateWindow) {
-            senderWindow.close();
+        if (senderWindow !== updateWindow) {
+            throw new Error("Недопустимый источник запроса.");
         }
+        senderWindow.close();
+        return true;
 });
 
 ipcMain.handle("download-update", async () => {
     if (!availableUpdate) throw new Error("Нет доступного обновления");
-    if (!isUpdateDownloaded) return true;
+    if (isUpdateDownloaded) return true;
     if (isUpdateDownloading) throw new Error("Загрузка уже выполняется");
 
     isUpdateDownloading = true;
@@ -778,7 +780,7 @@ autoUpdater.on("download-progress", (progress) => {
         total: progress.total
     }
 
-    if (updateWindow || !updateWindow.isDestroyed()) {
+    if (updateWindow && !updateWindow.isDestroyed()) {
         updateWindow.webContents.send("update-download-progress", lastUpdateProgress);
     }
 });
