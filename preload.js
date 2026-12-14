@@ -78,6 +78,11 @@ contextBridge.exposeInMainWorld("moonbrow", {
         ipcRenderer.on("update-download-state", (event, state) => {
             callback(state);
         });
+    },
+    onUpdateError: (callback) => {
+        ipcRenderer.on("update-error", (event, error) => {
+            callback(error);
+        })
     }
 });
     

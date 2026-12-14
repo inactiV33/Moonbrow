@@ -17,6 +17,7 @@ let updateWindow = null
 let isUpdateDownloading = false;
 let isUpdateDownloaded = false;
 let lastUpdateProgress = null;
+let lastUpdateError = null;
 
 autoUpdater.autoDownload = false;
 autoUpdater.autoInstallOnAppQuit = false;
@@ -55,6 +56,7 @@ ipcMain.handle("download-update", async () => {
 
     isUpdateDownloading = true;
     lastUpdateProgress = null;
+    lastUpdateError = null;
 
     try {
         await autoUpdater.downloadUpdate();
@@ -116,7 +118,8 @@ ipcMain.handle("open-update-window", async (event, updateInfo) => {
             isDownloading: isUpdateDownloading,
             isDownloaded: isUpdateDownloaded,
             progress: lastUpdateProgress,
-            version: updateInfo.version
+            version: updateInfo.version,
+            error: lastUpdateError
         });
 
         newUpdateWindow.show();
@@ -142,6 +145,55 @@ function logUpdater(message) {
     fs.appendFile(updateLogPath, `[${time}] ${message}\n`, "utf-8").catch(error =>{
         console.error("Не удалось записать лог обновлений: ", error);
     });
+}
+
+async function loadChangelog(version) {
+
+    const url = `https://raw.githubusercontent.com/inactiV33/Moonbrow/v${version}/changelogs/changelog_RU.md`;
+
+    try {
+        const response = await net.fetch(url);
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const changelog = await response.text();
+
+        if (!changelog.trim()) {
+            throw new Error("Файл Changelog пустой.");
+        }
+
+        return changelog;
+    } catch (error) {
+        logUpdater(`Не удалось загрузить Changelog ${version}: ${error.message}`);
+
+        return null;
+    }
+
+}
+
+function reportUpdateError(error, stage) {
+
+    const updateError = {
+        stage: stage,
+        message: error?.message || "Неизвестная ошибка",
+        code: error?.code || null
+    };
+
+    // Сохраняем информацию об ошибке
+    lastUpdateError = updateError;
+
+    logUpdater(`Ошибка обновления [${stage}]: ${updateError.code || "без кода"} - ${updateError.message}`);
+
+    // Передаём ошибку в окно обновления
+    if (updateWindow && !updateWindow.isDestroyed()) {
+        updateWindow.webContents.send(
+            "update-error",
+            updateError
+        ); 
+    }
+
 }
 
 ipcMain.handle("open-bookmark-context-menu", (event, bookmarkData) => {
@@ -726,12 +778,15 @@ autoUpdater.on("checking-for-update", () => {
     logUpdater("Проверяем наличие обновлений...");
 });
 
-autoUpdater.on("update-available", (info) => {
+autoUpdater.on("update-available", async (info) => {
     logUpdater(`Доступно обновление: ${info.version}`);
+
+    const changelog = await loadChangelog(info.version);
+    lastUpdateError = null;
 
     availableUpdate = {
         version: info.version,
-        releaseNotes: info.releaseNotes
+        releaseNotes: changelog || "Описание изменений недоступно."
     };
 
     if (mainWindow && !mainWindow.isDestroyed() 
@@ -746,7 +801,12 @@ autoUpdater.on("update-not-available", () => {
 });
 
 autoUpdater.on("error", (error) => {
-    logUpdater(`Ошибка обновления: ${error.message}`);
+
+        const stage = isUpdateDownloading
+            ? "download"
+            : "check";
+        
+        reportUpdateError(error, stage);
 });
 
 autoUpdater.on("update-downloaded", (info) => {

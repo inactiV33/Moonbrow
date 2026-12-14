@@ -221,3 +221,45 @@ body {
 #installUpdateButton:hover {
     background-color: #1d4ed8;
 }
+
+#installUpdateButton[hidden] {
+    display: none;
+}
+
+/* =================================
+   Changelog
+================================= */
+
+#releaseNotesText h3,
+#releaseNotesText h4,
+#releaseNotesText h5 {
+    color: #e6edf3;
+    margin: 14px 0 8px;
+}
+
+#releaseNotesText h3 {
+    font-size: 17px;
+}
+
+#releaseNotesText h4 {
+    font-size: 15px;
+}
+
+#releaseNotesText h5 {
+    font-size: 14px;
+}
+
+#releaseNotesText p {
+    margin: 8px 0;
+    line-height: 1.6;
+}
+
+#releaseNotesText ul {
+    padding-left: 20px;
+    margin: 8px 0;
+}
+
+#releaseNotesText li {
+    margin: 5px 0;
+    line-height: 1.5;
+}

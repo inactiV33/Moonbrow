@@ -22,6 +22,80 @@ function formatBytes(bytes) {
     return `${bytes.toFixed(1)} ${units[unitIndex]}`;
 }
 
+function renderChangelog(markdown) {
+
+    // Очищаем предыдущий текст
+    releaseNotesText.replaceChildren();
+
+    const lines = markdown.replace("\r\n", "\n").split("\n");
+
+    let paragraphLines = [];
+    let currentList = null;
+
+    function flushParagraph() {
+        
+        if (paragraphLines.length === 0) return;
+        
+        const paragraph = document.createElement("p");
+
+        paragraph.textContent = paragraphLines.join(" ");
+
+        releaseNotesText.append(paragraph);
+        paragraphLines = [];
+    }
+
+    // Обработка каждой строки
+    for (const rawLine of lines) {
+
+        const line = rawLine.trim();
+
+        // Пустая строка
+        if (!line) {
+            flushParagraph();
+            currentList = null;
+            continue;
+        }
+
+        // Загаловки markdown
+
+        const headingMatch = line.match(/^(#{1,3})\s+(.+)$/);
+
+        if (headingMatch) {
+            flushParagraph();
+            currentList = null;
+
+            const level = headingMatch[1].length;
+            const headingTag = ["h3", "h4", "h5"][level - 1];
+            const heading = document.createElement(headingTag);
+            heading.textContent = headingMatch[2];
+            releaseNotesText.append(heading);
+            continue;
+        }
+
+        // Элементы списка
+
+        const listMatch = line.match(/^[-*]\s+(.+)$/);
+        if (listMatch) {
+            flushParagraph();
+
+            if (!currentList) {
+                currentList = document.createElement("ul");
+                releaseNotesText.append(currentList);
+            }
+
+            const item = document.createElement("li");
+            item.textContent = listMatch[1];
+            currentList.append(item);
+            continue;
+        }
+
+        // Обычный текст
+        currentList = null;
+        paragraphLines.push(line);
+    }
+    flushParagraph();
+}
+
 window.moonbrow.onUpdateDownloaded((info) => {
     showUpdateDownloaded(info);
 })
@@ -59,6 +133,27 @@ function showUpdateDownloaded(info) {
     installUpdateButton.hidden = false;
 }
 
+function showUpdateError(error) {
+
+    downloadProgress.hidden = false;
+    downloadStatus.textContent = "Ошибка обновления";
+    downloadDetails.textContent = error.code ? `${error.message} (${error.code})` : error.message;
+
+    if (error.stage === "download") {
+
+        downloadUpdateButton.hidden = false;
+        downloadUpdateButton.disabled = false;
+        downloadUpdateButton.textContent = "Повторить скачивание";
+
+    }
+}
+
+window.moonbrow.onUpdateError((error) => {
+    console.error("Ошибка обновления: ", error);
+
+    showUpdateError(error);
+})
+
 window.moonbrow.onUpdateDownloadProgress((progress) => {
     showDownloadProgress(progress);
 });
@@ -83,7 +178,7 @@ window.moonbrow.onUpdateWindowData((info) => {
         notes = "Описание изменений отсутствует."
     }
 
-    releaseNotesText.textContent = notes;
+    renderChangelog(notes);
 });
 
 downloadUpdateButton.addEventListener("click", async () => {
@@ -95,11 +190,12 @@ downloadUpdateButton.addEventListener("click", async () => {
         await window.moonbrow.downloadUpdate();
     } catch (error) {
         console.error(" Ошибка скачивания:", error);
-
-        downloadUpdateButton.disabled = false;
-        downloadUpdateButton.textContent = "Повторить скачивание";
-        downloadStatus.textContent = "Ошибка загрузки";
-        downloadDetails.textContent = error.message;
+        
+        showUpdateError({
+            stage: "download",
+            message: error.message,
+            code: error.code
+        })
     }
 });
 
@@ -134,6 +230,10 @@ window.moonbrow.onUpdateDownloadState((state) => {
         })
 
         return;
+    }
+
+    if (state.error) {
+        showUpdateError(state.error);
     }
 
     // Если скачивание продолжается
